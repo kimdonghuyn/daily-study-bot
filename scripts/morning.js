@@ -3,41 +3,30 @@ import { generateDailyQuestion, TOPIC_POOL, TYPE_SEQUENCE, CYCLE_LENGTH } from '
 import { saveQuestion, saveQuestionTs, getTopicRequest, getYesterdayStudySummary } from '../lib/redis.js';
 import { postQuestions } from '../lib/slack.js';
 
-function getYesterdayKST() {
-  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  kst.setDate(kst.getDate() - 1);
-  return kst.toISOString().slice(0, 10);
-}
-
 async function fetchProfile() {
   const token = process.env.STUDY_GITHUB_TOKEN;
-  if (!token) return { dayNumber: 0, lastStudyDate: null };
+  if (!token) return { dayNumber: 0 };
 
   try {
     const res = await fetch(
       'https://api.github.com/repos/kimdonghuyn/daily-study/contents/profile.json?ref=master',
       { headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'daily-study-bot' } }
     );
-    if (!res.ok) return { dayNumber: 0, lastStudyDate: null };
+    if (!res.ok) return { dayNumber: 0 };
 
     const data = await res.json();
     const profile = JSON.parse(Buffer.from(data.content, 'base64').toString('utf-8'));
-    return { dayNumber: profile.dayNumber || 0, lastStudyDate: profile.lastStudyDate || null };
+    // 진도는 Slack 답변을 낸 날에만 오르는 curriculumDay 를 쓴다 (답변 안 한 주제는 다음 날 다시 나온다)
+    return { dayNumber: profile.curriculumDay || 0 };
   } catch {
-    return { dayNumber: 0, lastStudyDate: null };
+    return { dayNumber: 0 };
   }
 }
 
 async function main() {
   console.log('🌅 Morning job 시작...');
 
-  const { dayNumber, lastStudyDate } = await fetchProfile();
-
-  const yesterday = getYesterdayKST();
-  if (lastStudyDate !== yesterday) {
-    console.log(`⏭️ 어제(${yesterday}) 학습 기록 없음 (lastStudyDate: ${lastStudyDate}) — 슬랙 발송 스킵`);
-    return;
-  }
+  const { dayNumber } = await fetchProfile();
   const cycle = Math.floor(dayNumber / CYCLE_LENGTH);
   const type = TYPE_SEQUENCE[dayNumber % 3];
 
