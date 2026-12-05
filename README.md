@@ -64,24 +64,24 @@ JVM · OOP · SOLID · Spring IoC/DI/AOP · 트랜잭션 · DB 인덱스 · Redi
 ```
 GitHub Actions (cron)
   ├── 08:00 KST → profile.json에서 레벨 조회
-  │              → Redis에서 사용자 지정 토픽 확인 (!학습 커맨드로 설정 가능)
+  │              → bot-state 브랜치에서 사용자 지정 토픽 확인 (!학습 커맨드로 설정 가능)
   │              → Claude API → 3문제 병렬 생성 → Slack 발송 (4개 메시지)
-  │              → Redis 저장
+  │              → bot-state 브랜치에 저장
   └── 13:00 KST → Claude API → 모범 답안 3개 병렬 생성
                 → Slack 발송 (4개 메시지)
-                → Redis에서 질문/답변/피드백/점수 수집
+                → bot-state 브랜치에서 질문/답변/피드백/점수 수집
                 → logs/YYYY-MM-DD.md → daily-study-bot GitHub 커밋
                 → daily-study: XP·뱃지·README·daily-log·portfolio 자동 업데이트
 
 Vercel Edge Function (api/slack.js)
   └── Slack 메시지 감지 (Web Crypto API 서명 검증)
-        ├── "!학습 [내용]" → Claude가 토픽 매핑 → 학습 요약 응답 → 내일 토픽 Redis 저장
-        ├── "!상태" / "!프로필" → Redis 캐시에서 프로필 즉시 조회
+        ├── "!학습 [내용]" → Claude가 토픽 매핑 → 학습 요약 응답 → 내일 토픽을 bot-state 브랜치에 저장
+        ├── "!상태" / "!프로필" → daily-study/profile.json 에서 프로필 조회
         └── 일반 메시지 → Claude API 채점(0~100) + 피드백 → Slack 스레드 응답
-                        → Redis에 점수·피드백 저장
+                        → bot-state 브랜치에 점수·피드백 저장
 
-Upstash Redis
-  └── question / answer / feedback / answer-score / topic-request / profile-cache (48h TTL)
+bot-state 브랜치 (state/YYYY-MM-DD.json)
+  └── question / questionTs / answer / feedback / answerScore / studySummary / topicRequest
 
 GitHub (daily-study-bot/logs/, daily-study/)
   └── 날짜별 학습 기록 영구 보관
@@ -95,7 +95,7 @@ GitHub (daily-study-bot/logs/, daily-study/)
 | AI | Claude API (`claude-haiku-4-5`) |
 | Hosting | Vercel Edge Functions |
 | Scheduler | GitHub Actions (cron) |
-| Storage | Upstash Redis |
+| Storage | GitHub 저장소의 bot-state 브랜치 (날짜별 JSON) |
 | Messaging | Slack Web API |
 
 ---
@@ -111,9 +111,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_SIGNING_SECRET=...
 SLACK_CHANNEL_ID=C...
-UPSTASH_REDIS_REST_URL=https://...upstash.io
-UPSTASH_REDIS_REST_TOKEN=...
-STUDY_GITHUB_TOKEN=ghp_...   # daily-study 레포 write 권한 PAT
+STUDY_GITHUB_TOKEN=ghp_...   # daily-study, daily-study-bot 레포 write 권한 PAT (Vercel 에도 등록)
 ```
 
 ### 2. 의존성 설치
@@ -145,8 +143,6 @@ Repository → Settings → Secrets and variables → Actions에 다음 추가:
 - `SLACK_BOT_TOKEN`
 - `SLACK_SIGNING_SECRET`
 - `SLACK_CHANNEL_ID`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
 - `STUDY_GITHUB_TOKEN`
 
 ### 6. Slack App 설정

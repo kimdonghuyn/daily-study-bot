@@ -5,8 +5,8 @@ import {
   getQuestion, getQuestionForDate, getYesterdayDateKST,
   getQuestionTs,
   saveUserAnswer, saveFeedback, saveAnswerScore,
-  saveStudyNote, saveStudySummary, saveTopicRequest, getCachedProfile,
-} from '../lib/redis.js';
+  saveStudyNote, saveStudySummary, saveTopicRequest, getProfile,
+} from '../lib/store.js';
 
 export const config = { runtime: 'edge' };
 
@@ -156,7 +156,7 @@ async function handleStudyCommand(event, studyNote) {
 }
 
 async function handleStatusCommand(event) {
-  const profile = await getCachedProfile();
+  const profile = await getProfile();
   await postProfileStatus(event.channel, profile);
 }
 

@@ -1,7 +1,7 @@
 // 오늘 학습 완료 처리 — XP 적립 + 진도율 업데이트
 import { generateStudySummary } from '../lib/claude.js';
 import { TOPIC_POOL, TYPE_SEQUENCE, CYCLE_LENGTH } from '../lib/topics.js';
-import { saveStudySummary } from '../lib/redis.js';
+import { saveStudySummary } from '../lib/store.js';
 import { updateStudyProfileFromSession } from '../lib/studyProfile.js';
 
 const OWNER = 'kimdonghuyn';
@@ -38,7 +38,7 @@ async function main() {
   console.log('  학습 요약 생성 중...');
   const summary = await generateStudySummary(`${topic} 자기주도 학습`, topic);
 
-  // 내일 아침 recap용 Redis 저장
+  // 내일 아침 recap용 저장
   await saveStudySummary(summary);
 
   // GitHub 프로필 XP + 진도율 + 일지 업데이트

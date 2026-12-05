@@ -1,6 +1,6 @@
-// /학습 커맨드 종료 후 호출 — Redis 저장 + GitHub XP/프로필 업데이트
+// /학습 커맨드 종료 후 호출 — 상태 저장 + GitHub XP/프로필 업데이트
 // Usage: node scripts/save-study.js "토픽명" "type" < /tmp/study-summary.txt
-import { saveStudySummary, saveTopicRequest } from '../lib/redis.js';
+import { saveStudySummary, saveTopicRequest } from '../lib/store.js';
 import { updateStudyProfileFromSession } from '../lib/studyProfile.js';
 import { readFileSync } from 'fs';
 
@@ -20,7 +20,7 @@ if (!summary) {
 
 const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-// 1. Redis 저장 (내일 아침 봇이 읽음)
+// 1. 상태 저장 (내일 아침 봇이 읽음)
 await saveTopicRequest(topic);
 await saveStudySummary(summary);
 

@@ -1,7 +1,7 @@
 // 오늘의 학습 가이드 출력 — 주제·목표·설명을 Claude가 생성
 import { generateStudyGuide } from '../lib/claude.js';
 import { TOPIC_POOL, TYPE_SEQUENCE, CYCLE_LENGTH } from '../lib/topics.js';
-import { getYesterdayStudySummary } from '../lib/redis.js';
+import { getYesterdayStudySummary } from '../lib/store.js';
 
 const OWNER = 'kimdonghuyn';
 const TYPE_LABELS_KR = { concept: '📖 개념 설명', problem: '🔧 문제 상황', interview: '🎤 면접 질문' };
