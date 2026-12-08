@@ -6,5 +6,6 @@
       "typeLabel": "📖 개념 설명",
       "question": "같은 트랜잭션 안에서 똑같은 SELECT를 두 번 실행할 때, READ COMMITTED와 REPEATABLE READ에서 두 번째 결과가 어떻게 달라질 수 있는지 그 이유와 함께 설명해 보세요."
     }
-  ]
+  ],
+  "questionTs": "1796716712.388289"
 }
