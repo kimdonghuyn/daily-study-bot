@@ -1,0 +1,29 @@
+name: 💬 Reply (Slack 글에 답하기)
+
+on:
+  repository_dispatch:
+    types: [slack-message]
+  workflow_dispatch:
+
+# 같은 날 글이 연달아 와도 한 번에 하나씩. 대기 중인 건 마지막 하나만 남긴다(어차피 pending 전부를 처리한다)
+concurrency:
+  group: reply
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: 'npm' }
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Reply
+        run: node scripts/reply.js
+        env:
+          STATE_DATE: ${{ github.event.client_payload.date }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          STUDY_GITHUB_TOKEN: ${{ secrets.STUDY_GITHUB_TOKEN }}

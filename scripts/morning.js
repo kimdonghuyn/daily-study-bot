@@ -1,5 +1,6 @@
 // 매일 08:00 KST 실행 — 오늘의 질문 생성 및 Slack 발송
-import { generateDailyQuestion, TOPIC_POOL, TYPE_SEQUENCE, CYCLE_LENGTH } from '../lib/claude.js';
+import { generateDailyQuestion } from '../lib/ai.js';
+import { TOPIC_POOL, TYPE_SEQUENCE, CYCLE_LENGTH } from '../lib/topics.js';
 import { saveQuestion, saveQuestionTs, getTopicRequest, getYesterdayStudySummary } from '../lib/store.js';
 import { postQuestions } from '../lib/slack.js';
 

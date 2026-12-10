@@ -1,27 +1,23 @@
-name: 🌅 Morning Question (08:00 KST)
+name: 🌅 Morning Question (07:37 KST)
 
 on:
   schedule:
-    - cron: '37 22 * * *'  # 22:37 UTC = 07:37 KST. 정시는 GitHub 가 몇 시간씩 밀려서 피한다
-  workflow_dispatch:         # 수동 실행 가능
+    - cron: '37 22 * * *'  # 22:37 UTC. 정시는 GitHub 가 몇 시간씩 밀려서 피한다
+  workflow_dispatch:
 
 jobs:
   send-question:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
+        with: { node-version: '20', cache: 'npm' }
       - run: npm ci
-
+      - run: npm install -g @anthropic-ai/claude-code
       - name: Send morning question
         run: node scripts/morning.js
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           STUDY_GITHUB_TOKEN: ${{ secrets.STUDY_GITHUB_TOKEN }}

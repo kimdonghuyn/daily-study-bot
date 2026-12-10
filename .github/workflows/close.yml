@@ -1,0 +1,26 @@
+name: 🌙 Close Day (23:07 KST)
+
+on:
+  schedule:
+    - cron: '7 14 * * *'   # 14:07 UTC = 23:07 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: 'npm' }
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Model answer, XP, log
+        run: node scripts/close.js
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          STUDY_GITHUB_TOKEN: ${{ secrets.STUDY_GITHUB_TOKEN }}

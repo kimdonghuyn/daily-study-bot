@@ -7,7 +7,6 @@
     "afternoon": "node scripts/afternoon.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.55.0",
     "@slack/web-api": "^7.0.0",
     "@vercel/functions": "^2.0.0"
   }
