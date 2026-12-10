@@ -1,5 +1,12 @@
 {
-  "conversation": [],
+  "conversation": [
+    {
+      "id": "d3f17415-b8a8-45e8-9e21-4eb7c5a89ea4",
+      "role": "user",
+      "text": "힌트",
+      "ts": "2026-12-10T16:07:13.767Z"
+    }
+  ],
   "question": [
     {
       "topic": "트랜잭션 격리 수준 4단계 — 각각 무엇을 막나",
