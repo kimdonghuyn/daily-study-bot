@@ -2,7 +2,7 @@ name: 📚 Afternoon Answer (13:00 KST)
 
 on:
   schedule:
-    - cron: '0 4 * * *'    # 04:00 UTC = 13:00 KST
+    - cron: '41 3 * * *'   # 03:41 UTC = 12:41 KST. 정시는 GitHub 가 몇 시간씩 밀려서 피한다
   workflow_dispatch:         # 수동 실행 가능
 
 permissions:
