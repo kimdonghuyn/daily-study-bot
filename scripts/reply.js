@@ -32,7 +32,8 @@ async function main() {
     ({ reply, score } = await chatReply({ question: state.question, conversation: conv, graded }));
   }
 
-  await postText(reply + (score != null ? `\n\n📊 *정확도 ${score}점* ${score >= 80 ? '🏆' : score >= 60 ? '👍' : '📈'}  _(오늘 밤 마감 때 XP 에 반영)_` : ''));
+  // 사용자가 쓰레드 댓글로 썼으면 같은 쓰레드에 댓글로 답한다 (여러 건이면 마지막 글 기준)
+  await postText(reply + (score != null ? `\n\n📊 *정확도 ${score}점* ${score >= 80 ? '🏆' : score >= 60 ? '👍' : '📈'}  _(오늘 밤 마감 때 XP 에 반영)_` : ''), pending.at(-1).threadTs);
 
   // 상태 갱신: 답한 글 표시, 봇 답 추가, 점수·첫 답 기록
   const fresh = await getDayState(d);

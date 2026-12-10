@@ -37,7 +37,7 @@ async function enqueue(event) {
   const state = await getDayState(date);
   const conv = state.conversation || [];
   if (conv.some(m => m.id === id)) return;              // Slack 재전송 중복 방지
-  conv.push({ id, role: 'user', text: event.text.trim(), ts: new Date().toISOString() });
+  conv.push({ id, role: 'user', text: event.text.trim(), ts: new Date().toISOString(), ...(event.thread_ts ? { threadTs: event.thread_ts } : {}) });
   await writeDayState(date, { conversation: conv });
 
   const token = process.env.STUDY_GITHUB_TOKEN;
@@ -47,14 +47,14 @@ async function enqueue(event) {
     body: JSON.stringify({ event_type: 'slack-message', client_payload: { date } }),
   });
   if (!res.ok) {
-    await slackPost({ channel: event.channel, text: `⚠️ 답변 작업을 깨우지 못했어요 (GitHub ${res.status}). 잠시 뒤 다시 써 주세요.` });
+    await slackPost({ channel: event.channel, thread_ts: event.thread_ts, text: `⚠️ 답변 작업을 깨우지 못했어요 (GitHub ${res.status}). 잠시 뒤 다시 써 주세요.` });
   }
 }
 
 // ── !상태 ─────────────────────────────────────────────────────────────────────
-async function postStatus(channel) {
+async function postStatus(channel, thread_ts) {
   const profile = await getProfile();
-  if (!profile) { await slackPost({ channel, text: '아직 학습 기록이 없습니다. 오늘 첫 답변을 남겨보세요! 🚀' }); return; }
+  if (!profile) { await slackPost({ channel, thread_ts, text: '아직 학습 기록이 없습니다. 오늘 첫 답변을 남겨보세요! 🚀' }); return; }
   let level = 1;
   for (let i = 0; i < LEVEL_XP.length; i++) { if (profile.totalXP >= LEVEL_XP[i]) level = i + 1; else break; }
   const nextXP = LEVEL_XP[level] ?? null, prevXP = LEVEL_XP[level - 1] ?? 0;
@@ -63,6 +63,7 @@ async function postStatus(channel) {
   const fire = profile.streak >= 7 ? '🔥🔥' : profile.streak >= 3 ? '🔥' : '';
   await slackPost({
     channel,
+    thread_ts,
     blocks: [
       { type: 'header', text: { type: 'plain_text', text: '🎮 나의 학습 현황' } },
       { type: 'section', fields: [
@@ -88,7 +89,7 @@ export default async function handler(request) {
     if (event.bot_id || event.subtype) return new Response(null, { status: 200 });
     if (event.type === 'message' && event.channel === process.env.SLACK_CHANNEL_ID && event.text?.trim()) {
       const text = event.text.trim();
-      if (text === '!상태' || text === '!프로필') waitUntil(postStatus(event.channel));
+      if (text === '!상태' || text === '!프로필') waitUntil(postStatus(event.channel, event.thread_ts));
       else waitUntil(enqueue(event));
       return new Response(null, { status: 200 });
     }
