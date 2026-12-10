@@ -14,13 +14,6 @@ jobs:
         with: { node-version: '20', cache: 'npm' }
       - run: npm ci
       - run: npm install -g @anthropic-ai/claude-code
-      - name: claude CLI 진단
-        run: |
-          claude --version
-          echo "token set: $([ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] && echo yes || echo NO)"
-          claude -p "ping 이라고만 답해" --output-format text --tools "" --strict-mcp-config --no-session-persistence --model sonnet; echo "exit=$?"
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       - name: Send morning question
         run: node scripts/morning.js
         env:
